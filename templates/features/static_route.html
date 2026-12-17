@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — Cisco Network Automation{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4" id="staticRouteRoot" data-device-p="{{ device_p }}">
+    <div class="col-lg-5">
+        <div class="noc-card">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-signpost-split me-2 text-primary"></i>Add Static Route</h2>
+            </div>
+            <div class="noc-card-body">
+                <form id="staticRouteForm">
+                    <div class="mb-3">
+                        <label for="device_id" class="form-label fw-medium">Select Device</label>
+                        <select class="form-select" id="device_id" name="device_id" required>
+                            {% if devices %}
+                                {% for device in devices %}
+                                <option value="{{ device.id }}">{{ device.hostname }} ({{ device.ip_address }})</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="">No devices available</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="destination" class="form-label fw-medium">Destination Network</label>
+                        <input type="text" class="form-control mono-val" id="destination" name="destination" placeholder="e.g. 10.20.0.0" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="subnetMask" class="form-label fw-medium">Subnet Mask</label>
+                        <select name="subnetMask" id="subnetMask" class="form-select mono-val" required>
+                            {% for value, cidr in subnet_masks %}
+                            <option value="{{ value }}" {% if value == '255.255.255.0' %}selected{% endif %}>{{ value }} ({{ cidr }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="next_hop" class="form-label fw-medium">Next Hop IP / Exit Interface</label>
+                        <input type="text" class="form-control mono-val" id="next_hop" name="next_hop" placeholder="e.g. 192.168.1.254" required>
+                    </div>
+                    <button type="submit" id="addRouteBtn" class="btn btn-primary w-100" {% if not devices %}disabled{% endif %}>
+                        <i class="bi bi-plus-lg me-1"></i>Add Static Route
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="noc-card h-100">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-terminal me-2 text-primary"></i>Current Routing Table</h2>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshRoutesBtn">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+            </div>
+            <div class="noc-card-body">
+                <pre id="routingTable" class="terminal-block">Select a device to load its routing table...</pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/static_route.js') }}"></script>
+{% endblock %}

@@ -16,14 +16,14 @@ A web-based network automation tool for managing Cisco IOS devices (Routers, Lay
 
 ### Key Features / ฟีเจอร์หลักที่ทดลองพัฒนา
 
-- **Device Management:** Add, edit, and delete Cisco devices (Router, Switch L2, Switch L3) stored in SQLite (`device.db`)
+- **Device Management:** Add, edit, and delete Cisco devices (Router, Switch L2, Switch L3) stored in a unified SQLite database (`network_automation.db`) with encrypted credentials
 - **Interface Configuration:** Configure IP addresses and interface settings for Routers, Switch L2, and Switch L3
 - **VLAN Management:** Create, edit, and delete VLANs on Layer 2 and Layer 3 switches
 - **DHCP Configuration:** Manage DHCP pools and excluded addresses on Routers and Switch L3
 - **ACL Management:** Configure, edit, delete, and apply Access Control Lists on Routers and Switch L3
 - **NAT & Static Routing:** Configure basic NAT rules and static routes on Routers and Switch L3
 - **Backup & Import:** Export/backup and import device running configurations
-- **Basic Auth & Logging:** Simple session login and activity log tracking (`user.db`)
+- **Auth, CSRF & Logging:** Session login, CSRF protection, and ISO-8601 activity log tracking (`network_automation.db`)
 
 ---
 
@@ -31,10 +31,17 @@ A web-based network automation tool for managing Cisco IOS devices (Routers, Lay
 
 - Python 3.7+
 - Flask
-- Flask-SocketIO
-- Flask-Paginate
 - Netmiko
+- Paramiko
+- Cryptography (Fernet encryption for stored device credentials)
+- Werkzeug
 - SQLite3 (included with Python)
+
+### Optional Environment Variables
+
+- `FLASK_SECRET_KEY`: Secret key for Flask session signing (auto-generated into `.instance_secret` if omitted)
+- `DEVICE_ENCRYPTION_KEY`: Base64 Fernet key for encrypting stored device credentials (auto-generated into `.device_key` if omitted)
+- `PORT`: HTTP port (defaults to `8080`)
 
 ---
 

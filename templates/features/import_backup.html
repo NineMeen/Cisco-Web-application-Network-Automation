@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — Cisco Network Automation{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" id="importBackupRoot" data-device-p="{{ device_p }}">
+    <div class="col-lg-7">
+        <div class="noc-card">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-upload me-2 text-primary"></i>Restore Running Configuration</h2>
+                <span class="badge text-bg-light border">{{ device_p }}</span>
+            </div>
+            <div class="noc-card-body">
+                <form id="importBackupForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="device_id" class="form-label fw-medium">Target Device</label>
+                        <select class="form-select" id="device_id" name="device_id" required>
+                            {% if devices %}
+                                {% for device in devices %}
+                                <option value="{{ device.id }}">{{ device.hostname }} ({{ device.ip_address }})</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="">No devices available</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="backupFile" class="form-label fw-medium">Configuration File (.txt, .conf)</label>
+                        <input type="file" class="form-control" id="backupFile" name="backupFile" accept=".txt,.conf" required>
+                        <div class="form-text">Comment lines (!) and running-config headers are automatically stripped before applying.</div>
+                    </div>
+                    <button type="submit" id="importSubmitBtn" class="btn btn-primary" {% if not devices %}disabled{% endif %}>
+                        <i class="bi bi-cloud-upload me-1"></i>Import Backup
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/import_backup.js') }}"></script>
+{% endblock %}

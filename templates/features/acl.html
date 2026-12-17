@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — Cisco Network Automation{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div id="aclRoot" data-device-p="{{ device_p }}">
+    <div class="noc-card mb-4">
+        <div class="noc-card-body">
+            <label for="device_id" class="form-label fw-medium">Select Target Device</label>
+            <select class="form-select" id="device_id" name="device_id">
+                <option value="">Select a device</option>
+                {% for device in devices %}
+                <option value="{{ device.id }}">{{ device.hostname }} ({{ device.ip_address }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="noc-card h-100">
+                <div class="noc-card-header">
+                    <h2 class="noc-card-title"><i class="bi bi-shield-plus me-2 text-primary"></i>Add ACL Rule</h2>
+                </div>
+                <div class="noc-card-body">
+                    <form id="acl_form">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="acl_name" class="form-label fw-medium">ACL Name / Number</label>
+                                <input type="text" class="form-control" id="acl_name" name="acl_name" placeholder="e.g. OFFICE_IN" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="action" class="form-label fw-medium">Action</label>
+                                <select class="form-select" id="action" name="action" required>
+                                    <option value="permit">Permit</option>
+                                    <option value="deny">Deny</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="protocol" class="form-label fw-medium">Protocol</label>
+                                <select name="protocol" id="protocol" class="form-select" required>
+                                    <option value="">Select</option>
+                                    {% for val, label in protocols %}
+                                    <option value="{{ val }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Source</label>
+                            <div class="input-group">
+                                <select class="form-select" id="source_type" name="source_type" style="max-width: 120px;">
+                                    <option value="any">Any</option>
+                                    <option value="host">Host</option>
+                                    <option value="network">Network</option>
+                                </select>
+                                <input type="text" class="form-control mono-val" id="source_ip" name="source_ip" placeholder="IP address">
+                                <select name="source_wildcard" id="source_wildcard" class="form-select mono-val">
+                                    {% for val, cidr in wildcard_masks %}
+                                    <option value="{{ val }}">{{ val }} ({{ cidr }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Destination</label>
+                            <div class="input-group">
+                                <select class="form-select" id="destination_type" name="destination_type" style="max-width: 120px;">
+                                    <option value="any">Any</option>
+                                    <option value="host">Host</option>
+                                    <option value="network">Network</option>
+                                </select>
+                                <input type="text" class="form-control mono-val" id="destination_ip" name="destination_ip" placeholder="IP address">
+                                <select name="destination_wildcard" id="destination_wildcard" class="form-select mono-val">
+                                    {% for val, cidr in wildcard_masks %}
+                                    <option value="{{ val }}">{{ val }} ({{ cidr }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="addAclRuleBtn" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-lg me-1"></i>Add ACL Rule
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="noc-card h-100">
+                <div class="noc-card-header">
+                    <h2 class="noc-card-title"><i class="bi bi-list-check me-2 text-primary"></i>Configured Access Lists</h2>
+                </div>
+                <div class="noc-card-body" id="acl_list">
+                    <div class="empty-state">
+                        <i class="bi bi-shield-check"></i>
+                        <p class="mb-0">Select a device to view ACL rules.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="noc-card h-100">
+                <div class="noc-card-header">
+                    <h2 class="noc-card-title"><i class="bi bi-ethernet me-2 text-primary"></i>Interfaces &amp; Applied ACLs</h2>
+                </div>
+                <div class="noc-card-body">
+                    <div id="interface_list" class="interface-grid">
+                        <div class="empty-state">
+                            <i class="bi bi-ethernet"></i>
+                            <p class="mb-0">Select a device to view interface ACL bindings.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="noc-card">
+                <div class="noc-card-header">
+                    <h2 class="noc-card-title"><i class="bi bi-link-45deg me-2 text-primary"></i>Apply ACL to Interface</h2>
+                </div>
+                <div class="noc-card-body">
+                    <div class="mb-3">
+                        <label for="interface_select" class="form-label fw-medium">Interface</label>
+                        <select class="form-select" id="interface_select" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="acl_select" class="form-label fw-medium">ACL</label>
+                        <select class="form-select" id="acl_select" required></select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="direction_select" class="form-label fw-medium">Direction</label>
+                        <select class="form-select" id="direction_select" required>
+                            <option value="in">Inbound (in)</option>
+                            <option value="out">Outbound (out)</option>
+                        </select>
+                    </div>
+                    <button type="button" id="apply_acl_btn" class="btn btn-primary w-100">
+                        <i class="bi bi-check-lg me-1"></i>Apply ACL
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Rule Modal -->
+<div class="modal fade" id="editRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit ACL Rule</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editRuleForm">
+                    <input type="hidden" id="editAclName" name="acl_name">
+                    <input type="hidden" id="editSequence" name="sequence">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="editAction" class="form-label fw-medium">Action</label>
+                            <select class="form-select" id="editAction" name="action" required>
+                                <option value="permit">Permit</option>
+                                <option value="deny">Deny</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editProtocol" class="form-label fw-medium">Protocol</label>
+                            <select name="protocol" id="editProtocol" class="form-select" required>
+                                <option value="">Select a protocol</option>
+                                {% for val, label in protocols %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Source</label>
+                        <div class="input-group">
+                            <select class="form-select" id="editSourceType" name="source_type" style="max-width: 115px;" required>
+                                <option value="any">Any</option>
+                                <option value="host">Host</option>
+                                <option value="network">Network</option>
+                            </select>
+                            <input type="text" class="form-control mono-val" id="editSourceIP" name="source_ip" placeholder="IP Address">
+                            <select name="source_wildcard" id="editSourceWildcard" class="form-select mono-val">
+                                {% for val, cidr in wildcard_masks %}
+                                <option value="{{ val }}">{{ val }} ({{ cidr }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-medium">Destination</label>
+                        <div class="input-group">
+                            <select class="form-select" id="editDestinationType" name="destination_type" style="max-width: 115px;" required>
+                                <option value="any">Any</option>
+                                <option value="host">Host</option>
+                                <option value="network">Network</option>
+                            </select>
+                            <input type="text" class="form-control mono-val" id="editDestinationIP" name="destination_ip" placeholder="IP Address">
+                            <select name="destination_wildcard" id="editDestinationWildcard" class="form-select mono-val">
+                                {% for val, cidr in wildcard_masks %}
+                                <option value="{{ val }}">{{ val }} ({{ cidr }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveEditButton">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/acl.js') }}"></script>
+{% endblock %}

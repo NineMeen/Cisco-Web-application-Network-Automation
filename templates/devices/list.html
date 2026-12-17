@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.plural_label }} — Cisco Network Automation{% endblock %}
+{% block page_heading %}{{ meta.plural_label }}{% endblock %}
+
+{% block content %}
+<div class="noc-card" data-device-category="{{ meta.category }}">
+    <div class="noc-card-header">
+        <div>
+            <h2 class="noc-card-title">{{ meta.plural_label }}</h2>
+            <div class="text-secondary small">Manage credentials, backups, and inventory for {{ meta.label }}</div>
+        </div>
+        <a href="{{ url_for(meta.add_endpoint) }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add New Device
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        {% if devices %}
+        <table class="table noc-table">
+            <thead>
+                <tr>
+                    <th style="width: 64px;">No.</th>
+                    <th>Category</th>
+                    <th>Hostname</th>
+                    <th>IP Address</th>
+                    <th>Username</th>
+                    <th>Date Added</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for device in devices %}
+                <tr>
+                    <td class="text-secondary mono-val">{{ (page - 1) * per_page + loop.index }}</td>
+                    <td><span class="badge text-bg-light border">{{ device.category }}</span></td>
+                    <td class="fw-semibold">{{ device.hostname }}</td>
+                    <td class="mono-val">{{ device.ip_address }}</td>
+                    <td>{{ device.username }}</td>
+                    <td class="mono-val small text-secondary">{{ device.created_at }}</td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{{ url_for('backup.backup_config', id=device.id, device_p=meta.category) }}" class="btn btn-outline-primary">
+                                <i class="bi bi-download me-1"></i>Get Backup
+                            </a>
+                            <a href="{{ url_for(meta.edit_endpoint, id=device.id) }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-pencil me-1"></i>Edit Device
+                            </a>
+                            <button
+                                type="button"
+                                class="btn btn-outline-danger delete-device-btn"
+                                data-device-id="{{ device.id }}"
+                                data-device-category="{{ meta.category }}"
+                                data-device-hostname="{{ device.hostname }}"
+                                data-device-ip="{{ device.ip_address }}"
+                            >
+                                <i class="bi bi-trash me-1"></i>Delete Device
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-hdd-network"></i>
+            <p class="mb-2">No {{ meta.label }} devices registered yet.</p>
+            <a href="{{ url_for(meta.add_endpoint) }}" class="btn btn-primary btn-sm">Add First {{ meta.label }}</a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="p-3 border-top d-flex justify-content-end">
+        <nav aria-label="Device pagination">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page > 1 %}
+                <li class="page-item"><a class="page-link" href="{{ url_for(meta.list_endpoint, page=page-1) }}">Previous</a></li>
+                {% endif %}
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for(meta.list_endpoint, page=p) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                {% if page < total_pages %}
+                <li class="page-item"><a class="page-link" href="{{ url_for(meta.list_endpoint, page=page+1) }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/devices.js') }}"></script>
+{% endblock %}

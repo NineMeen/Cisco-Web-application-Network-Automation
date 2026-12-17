@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% set is_edit = (mode == 'edit') %}
+{% block title %}{{ 'Edit' if is_edit else 'Add' }} {{ meta.label }} — Cisco Network Automation{% endblock %}
+{% block page_heading %}{{ 'Edit' if is_edit else 'Add' }} {{ meta.label }} Device{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="noc-card">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title">
+                    <i class="bi bi-{{ 'pencil-square' if is_edit else 'plus-circle' }} me-2 text-primary"></i>
+                    {{ 'Edit' if is_edit else 'Register' }} {{ meta.label }} Device
+                </h2>
+                <span class="badge text-bg-light border">{{ meta.category }}</span>
+            </div>
+            <div class="noc-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label for="device_category" class="form-label fw-medium">Device Category</label>
+                        <input type="text" id="device_category" class="form-control bg-light" value="{{ meta.category }}" readonly>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="hostname" class="form-label fw-medium">Hostname</label>
+                            <input type="text" id="hostname" name="hostname" class="form-control" placeholder="e.g. Core-R1" value="{{ device.hostname if device else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="ip_address" class="form-label fw-medium">Management IPv4 Address</label>
+                            <input type="text" id="ip_address" name="ip_address" class="form-control mono-val" placeholder="e.g. 192.168.1.1" value="{{ device.ip_address if device else '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="user" class="form-label fw-medium">SSH Username</label>
+                        <input type="text" id="user" name="user" class="form-control" placeholder="e.g. admin" value="{{ device.username if device else '' }}" required>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="password" class="form-label fw-medium">SSH Password</label>
+                            <div class="input-group">
+                                <input type="password" id="password" name="password" class="form-control" placeholder="SSH password" value="{{ device.password if is_edit and device else '' }}" required>
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-password="password" aria-label="Toggle password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="secret_password" class="form-label fw-medium">Enable Secret <span class="text-secondary small">(Optional)</span></label>
+                            <div class="input-group">
+                                <input type="password" id="secret_password" name="secret_password" class="form-control" placeholder="Enable secret" value="{{ device.secret_password if is_edit and device else '' }}">
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-password="secret_password" aria-label="Toggle secret">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if not is_edit and meta.verify_ssh %}
+                    <div class="alert alert-info py-2 small d-flex align-items-center gap-2 mb-4">
+                        <i class="bi bi-info-circle"></i>
+                        <span>Router connectivity will be verified over SSH (port 22) before saving.</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for(meta.list_endpoint) }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>{{ 'Update Device' if is_edit else 'Add Device' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
