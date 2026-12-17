@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Cisco Network Automation{% endblock %}
+{% block page_heading %}Network Operations Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <div class="text-secondary small fw-semibold text-uppercase">Routers</div>
+                    <div class="fs-2 fw-bold mt-1">{{ device_counts.get('router_device', 0) }}</div>
+                </div>
+                <span class="stat-icon router"><i class="bi bi-router"></i></span>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('devices.router_device') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a href="{{ url_for('devices.add_device_router') }}" class="btn btn-sm btn-primary">+ Add Router</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <div class="text-secondary small fw-semibold text-uppercase">Switch Layer 2</div>
+                    <div class="fs-2 fw-bold mt-1">{{ device_counts.get('sl2_device', 0) }}</div>
+                </div>
+                <span class="stat-icon sl2"><i class="bi bi-hdd-rack"></i></span>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('devices.sl2_device') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a href="{{ url_for('devices.add_device_sl2devices') }}" class="btn btn-sm btn-primary">+ Add Switch L2</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <div class="text-secondary small fw-semibold text-uppercase">Switch Layer 3</div>
+                    <div class="fs-2 fw-bold mt-1">{{ device_counts.get('sl3_device', 0) }}</div>
+                </div>
+                <span class="stat-icon sl3"><i class="bi bi-hdd-stack"></i></span>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('devices.sl3_device') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a href="{{ url_for('devices.add_device_sl3devices') }}" class="btn btn-sm btn-primary">+ Add Switch L3</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="noc-card h-100">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-compass me-2 text-primary"></i>How to Use This Console</h2>
+            </div>
+            <div class="noc-card-body">
+                <ol class="list-group list-group-numbered list-group-flush">
+                    <li class="list-group-item px-0">Ensure SSH v2 and privilege 15 (or enable secret) are configured on your Cisco IOS devices.</li>
+                    <li class="list-group-item px-0">Register devices under <strong>Router</strong>, <strong>Switch Layer 2</strong>, or <strong>Switch Layer 3</strong>.</li>
+                    <li class="list-group-item px-0">Configure L2/L3 Interfaces, VLANs, ACLs, NAT, Static Routes, and DHCP pools via the sidebar.</li>
+                    <li class="list-group-item px-0">Export running configurations anytime or restore configurations using Import Backup.</li>
+                    <li class="list-group-item px-0">Audit every login, inventory change, and device push in <strong>System Logs</strong>.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="noc-card h-100">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-terminal me-2 text-primary"></i>Cisco IOS SSH Prerequisites</h2>
+            </div>
+            <div class="noc-card-body">
+                <div class="mb-3">
+                    <div class="small fw-semibold text-secondary">1. Hostname &amp; Domain Name</div>
+                    <div class="ssh-snippet">
+                        <code id="sshStep1">hostname your-device-name
+ip domain-name your-domain.com</code>
+                        <button class="ssh-copy-btn" type="button" data-copy-target="sshStep1" title="Copy"><i class="bi bi-clipboard"></i></button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="small fw-semibold text-secondary">2. Generate RSA Key &amp; Enable SSHv2</div>
+                    <div class="ssh-snippet">
+                        <code id="sshStep2">crypto key generate rsa modulus 2048
+ip ssh version 2</code>
+                        <button class="ssh-copy-btn" type="button" data-copy-target="sshStep2" title="Copy"><i class="bi bi-clipboard"></i></button>
+                    </div>
+                </div>
+                <div>
+                    <div class="small fw-semibold text-secondary">3. Local Admin &amp; VTY SSH Access</div>
+                    <div class="ssh-snippet">
+                        <code id="sshStep3">username admin privilege 15 secret your-password
+line vty 0 4
+ transport input ssh
+ login local</code>
+                        <button class="ssh-copy-btn" type="button" data-copy-target="sshStep3" title="Copy"><i class="bi bi-clipboard"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

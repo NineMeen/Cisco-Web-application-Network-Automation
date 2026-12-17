@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — Cisco Network Automation{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4" id="l2InterfaceRoot" data-device-p="{{ device_p }}">
+    <div class="col-lg-5">
+        <div class="noc-card">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-plug me-2 text-primary"></i>Configure Switchport</h2>
+            </div>
+            <div class="noc-card-body">
+                <form id="interfaceConfigForm">
+                    <div class="mb-3">
+                        <label for="device_id" class="form-label fw-medium">Select Device</label>
+                        <select class="form-select" id="device_id" name="device_id" required>
+                            {% if devices %}
+                                {% for device in devices %}
+                                <option value="{{ device.id }}">{{ device.hostname }} ({{ device.ip_address }})</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="">No devices available</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="interface" class="form-label fw-medium">Interface</label>
+                        <select class="form-select" id="interface" name="interface" required>
+                            <option value="">Select a device first</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="port_mode" class="form-label fw-medium">Port Mode</label>
+                            <select class="form-select" id="port_mode" name="port_mode" required>
+                                <option value="access">Access</option>
+                                <option value="trunk">Trunk</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="vlan" class="form-label fw-medium">VLAN</label>
+                            <select class="form-select" id="vlan" name="vlan">
+                                <option value="">Select a VLAN</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="port_security" name="port_security" value="on">
+                        <label class="form-check-label" for="port_security">Enable Port Security</label>
+                    </div>
+
+                    <div id="portSecurityOptions" class="border rounded p-3 bg-light mb-3 d-none">
+                        <div class="mb-3">
+                            <label for="max_mac_addresses" class="form-label fw-medium">Max MAC Addresses</label>
+                            <input type="number" class="form-control" id="max_mac_addresses" name="max_mac_addresses" value="1" min="1">
+                        </div>
+                        <div>
+                            <label for="violation_action" class="form-label fw-medium">Violation Action</label>
+                            <select class="form-select" id="violation_action" name="violation_action">
+                                <option value="shutdown">Shutdown</option>
+                                <option value="restrict">Restrict</option>
+                                <option value="protect">Protect</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="configPortBtn" class="btn btn-primary w-100">
+                        <i class="bi bi-check-lg me-1"></i>Configure Interface
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="noc-card">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-ethernet me-2 text-primary"></i>Switch Interfaces</h2>
+            </div>
+            <div class="noc-card-body">
+                <div id="interface_list" class="interface-grid">
+                    <div class="empty-state">
+                        <i class="bi bi-ethernet"></i>
+                        <p class="mb-0">No switchport data loaded yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/l2_interface.js') }}"></script>
+{% endblock %}

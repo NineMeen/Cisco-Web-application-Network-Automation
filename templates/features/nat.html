@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — Cisco Network Automation{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div id="natRoot" data-device-p="{{ device_p }}">
+    <div class="noc-card mb-4">
+        <div class="noc-card-body">
+            <label for="deviceSelect" class="form-label fw-medium">Select Target Device</label>
+            <select class="form-select" id="deviceSelect" name="device_id">
+                <option value="">Select a device</option>
+                {% for device in devices %}
+                <option value="{{ device.id }}">{{ device.hostname }} ({{ device.ip_address }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="noc-card h-100">
+                <div class="noc-card-header">
+                    <h2 class="noc-card-title"><i class="bi bi-ethernet me-2 text-primary"></i>1. Assign Interface NAT Role</h2>
+                </div>
+                <div class="noc-card-body">
+                    <div id="interfaceList" class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="text-secondary small">Select a device to view interfaces.</span>
+                    </div>
+
+                    <form id="natForm" class="border-top pt-3 d-none">
+                        <div class="mb-3">
+                            <label for="interfaceName" class="form-label fw-medium">Selected Interface</label>
+                            <input type="text" class="form-control bg-light mono-val" id="interfaceName" name="interfaceName" readonly required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="natType" class="form-label fw-medium">NAT Direction</label>
+                            <select class="form-select" id="natType" name="natType">
+                                <option value="inside">Inside</option>
+                                <option value="outside">Outside</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="applyNatBtn" class="btn btn-primary w-100">Apply NAT Direction</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="noc-card h-100">
+                <div class="noc-card-header">
+                    <h2 class="noc-card-title"><i class="bi bi-arrow-left-right me-2 text-primary"></i>2. Create Overload (PAT) Rule</h2>
+                </div>
+                <div class="noc-card-body">
+                    <form id="createNatRuleForm">
+                        <div class="mb-3">
+                            <label for="aclSelect" class="form-label fw-medium">Source ACL</label>
+                            <select class="form-select" id="aclSelect" name="aclName" required></select>
+                        </div>
+                        <div class="mb-4">
+                            <label for="outsideInterface" class="form-label fw-medium">Outside Interface</label>
+                            <select class="form-select" id="outsideInterface" name="outsideInterface" required></select>
+                        </div>
+                        <button type="submit" id="createNatRuleBtn" class="btn btn-primary w-100">Create NAT Overload Rule</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="noc-card">
+        <div class="noc-card-header">
+            <h2 class="noc-card-title"><i class="bi bi-table me-2 text-primary"></i>Active NAT Translations</h2>
+        </div>
+        <div id="natRuleList" class="table-responsive">
+            <div class="empty-state">
+                <i class="bi bi-arrow-left-right"></i>
+                <p class="mb-0">Select a device to inspect NAT translations.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/nat.js') }}"></script>
+{% endblock %}

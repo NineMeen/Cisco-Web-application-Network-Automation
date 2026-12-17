@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}System Logs — Cisco Network Automation{% endblock %}
+{% block page_heading %}System Audit Logs{% endblock %}
+
+{% block content %}
+<div class="noc-card">
+    <div class="noc-card-header">
+        <h2 class="noc-card-title"><i class="bi bi-journal-text me-2 text-primary"></i>Activity History</h2>
+        <span class="badge text-bg-light border">Newest First</span>
+    </div>
+    <div class="table-responsive">
+        {% if logs %}
+        <table class="table noc-table">
+            <thead>
+                <tr>
+                    <th style="width: 72px;">#</th>
+                    <th>Event</th>
+                    <th style="width: 160px;">User</th>
+                    <th style="width: 200px;">Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="text-secondary mono-val">{{ log.row_num }}</td>
+                    <td>{{ log.event }}</td>
+                    <td><span class="badge text-bg-secondary">{{ log.username }}</span></td>
+                    <td class="mono-val small text-secondary">{{ log.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-journal-x"></i>
+            <p class="mb-0">No audit log entries recorded yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="p-3 border-top d-flex justify-content-end">
+        <nav aria-label="Log pagination">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page > 1 %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('auth.show_logs', page=page-1) }}">Previous</a></li>
+                {% endif %}
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('auth.show_logs', page=p) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                {% if page < total_pages %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('auth.show_logs', page=page+1) }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

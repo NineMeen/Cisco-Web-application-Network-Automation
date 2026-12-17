@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — Cisco Network Automation{% endblock %}
+{% block page_heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4" id="vlanRoot" data-device-p="{{ device_p }}">
+    <div class="col-lg-4">
+        <div class="noc-card">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-layers me-2 text-primary"></i>Create VLAN</h2>
+            </div>
+            <div class="noc-card-body">
+                <div class="mb-3">
+                    <label for="device_id" class="form-label fw-medium">Select Switch</label>
+                    <select class="form-select" id="device_id" name="device_id" required>
+                        {% if devices %}
+                            {% for device in devices %}
+                            <option value="{{ device.id }}">{{ device.hostname }} ({{ device.ip_address }})</option>
+                            {% endfor %}
+                        {% else %}
+                            <option value="">No switches available</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <form id="create-vlan-form">
+                    <div class="mb-3">
+                        <label for="new-vlan-id" class="form-label fw-medium">VLAN ID (1–4094)</label>
+                        <input type="number" class="form-control mono-val" id="new-vlan-id" name="vlan_id" min="1" max="4094" placeholder="e.g. 20" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="new-vlan-name" class="form-label fw-medium">VLAN Name</label>
+                        <input type="text" class="form-control" id="new-vlan-name" name="vlan_name" placeholder="e.g. ENGINEERING" required>
+                    </div>
+                    <button type="submit" id="createVlanBtn" class="btn btn-primary w-100" {% if not devices %}disabled{% endif %}>
+                        <i class="bi bi-plus-lg me-1"></i>Create VLAN
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="noc-card">
+            <div class="noc-card-header">
+                <h2 class="noc-card-title"><i class="bi bi-table me-2 text-primary"></i>Current VLANs</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table noc-table" id="vlan-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">VLAN ID</th>
+                            <th>Name</th>
+                            <th>Assigned Ports</th>
+                            <th class="text-end" style="width: 160px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vlanTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vlan.js') }}"></script>
+{% endblock %}
